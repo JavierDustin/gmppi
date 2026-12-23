@@ -11,6 +11,45 @@ This repository is a fork of the official implementation of **GMPPI** by Pavel P
 
 ---
 
+## Layout
+
+```
+gmppi/
+├── installation/
+│   ├── docker/                      Dockerfile (with the depth fix), build_docker.sh, start_docker.sh
+│   └── apptainer/                   upstream Apptainer recipe (not tested in this fork)
+└── packages/
+    ├── gmppi/                       the controller (ROS package gmppi_controller)
+    │   ├── src/                     gmppi_controller.cpp (MRS controller plugin), gmppi_cuda.cu (GPU sampling)
+    │   ├── include/                 headers, incl. config.hpp
+    │   ├── cfg/                     config.yaml, config.npz, camera_params.py, generate_config*.py
+    │   ├── launch/                  rviz.launch, disparity_to_depth.launch
+    │   ├── rviz/                    interface.rviz
+    │   ├── scripts/                 bag/CSV processing and plotting tools
+    │   └── plugins.xml              registers gmppi_controller/GMPPIController
+    └── a300_gazebo_resources/       simulation setup
+        ├── worlds/                  forest.world, grass_plane.world
+        ├── models/, ROMFS/          A300 UAV model and PX4 airframe files
+        ├── config/mrs_uav_system/   a300.yaml (MRS platform config)
+        ├── launch/, scripts/        tree republisher for RViz
+        └── tmux/gazebo_sim/         session.yml, start.sh, kill.sh, fly_to.py, config/
+```
+
+The tmux session started by `start_docker.sh` (defined in `packages/a300_gazebo_resources/tmux/gazebo_sim/session.yml`) has these windows. Switch with **Ctrl+a** then the number:
+
+| # | Window | Runs |
+|---|---|---|
+| 0 | `roscore` | ROS master |
+| 1 | `gazebo` | Gazebo (headless) with the forest world, spawns `uav56` |
+| 2 | `status` | MRS status display (shown first) |
+| 3 | `hw_api` | PX4 hardware API |
+| 4 | `core` | MRS UAV core (control/estimation managers, loads GMPPI) |
+| 5 | `takeoff` | automatic start, switch to `GMPPIController`, arming + offboard |
+| 6 | `goto` | your shell for `./fly_to.py <X> <Y> <Z>` |
+| 7 | `rviz` | RViz windows (GMPPI interface, UAV model, trees) |
+
+---
+
 ## Requirements
 
 | | |
